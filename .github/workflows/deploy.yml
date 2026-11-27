@@ -1,0 +1,65 @@
+# Compila la landing con los datos de la API y la publica en GitHub Pages.
+# Se ejecuta: al subir cambios a main, cada 6 horas, a las 00:05 de Perú y a mano (Actions → "Publicar landing" → Run workflow).
+name: Publicar landing
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 */6 * * *'   # cada 6 horas
+    - cron: '5 5 * * *'     # 00:05 hora de Perú (UTC-5): oculta "Matricularme" justo al cerrar matrículas
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Pruebas
+        run: pnpm test
+
+      - name: Compilar (consulta la API)
+        run: pnpm build
+        env:
+          CEPU_API_URL: ${{ secrets.CEPU_API_URL }}
+          CEPU_API_USER: ${{ secrets.CEPU_API_USER }}
+          CEPU_API_PASSWORD: ${{ secrets.CEPU_API_PASSWORD }}
+
+      - name: Verificar que no se filtren credenciales
+        run: pnpm verificar
+        env:
+          CEPU_API_USER: ${{ secrets.CEPU_API_USER }}
+          CEPU_API_PASSWORD: ${{ secrets.CEPU_API_PASSWORD }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

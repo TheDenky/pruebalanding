@@ -10,12 +10,14 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "vitest run"
+    "test": "vitest run",
+    "verificar": "node scripts/verificar-dist.mjs"
   },
   "dependencies": {
     "astro": "^7.4.13"
   },
   "devDependencies": {
     "vitest": "^5.1.2"
-  }
+  },
+  "packageManager": "pnpm@12.23.0"
 }

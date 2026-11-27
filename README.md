@@ -1,46 +1,126 @@
-# Astro Starter Kit: Basics
+# Landing CEPRE UNAJMA
 
-```sh
-pnpm create astro@latest -- --template basics
+Página de inicio del Centro Preuniversitario de la UNAJMA (`https://cepre.unajma.edu.pe`).
+
+Es un **sitio estático** hecho con [Astro](https://astro.build). Los datos del ciclo (nombre, fechas, vacantes,
+precio, cuotas y requisitos) se leen de la **API del CEPRE al compilar**. Las credenciales nunca llegan al
+navegador ni a la carpeta publicada.
+
+## ¿Qué viene de dónde?
+
+| Dato | Origen |
+|---|---|
+| Nombre del ciclo, fechas de matrícula, clases y ciclo, cuotas | API `ciclo-activo` |
+| Programas y vacantes | API `programas-vacantes` |
+| Requisitos | API `requisitos` |
+| Precio y duración | API `modalidades` |
+| Áreas (A/B/C), horario de clases, montos de cuotas, pasos, video, contacto, enlaces de los botones | `src/config/sitio.ts` |
+| Fotos de estudiantes | `src/assets/estudiantes/` |
+
+Cuando termina el periodo de matrícula (`inscriptionEndDate`), el botón **Matricularme** se oculta solo en la
+siguiente compilación y queda únicamente **Acceder**.
+
+## Requisitos
+
+- Node.js 22.23 o superior
+- pnpm (`npm install -g pnpm`)
+
+## Configuración inicial
+
+```powershell
+pnpm install
+Copy-Item .env.example .env
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Edita `.env` y completa:
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+```
+CEPU_API_URL=https://qa-apipregrado.unajma.edu.pe/api
+CEPU_API_USER=...
+CEPU_API_PASSWORD=...
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+> ⚠️ `.env` **no se sube** a GitHub (está en `.gitignore`). No compartas las credenciales.
 
-## 🧞 Commands
+## Desarrollo
 
-All commands are run from the root of the project, from a terminal:
+```powershell
+pnpm astro dev --background
+```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+Abre `http://localhost:4321`. Para detenerlo: `pnpm astro dev stop`.
 
-## 👀 Want to learn more?
+Pruebas: `pnpm test`.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Opción 1: Publicar a mano (cualquier servidor)
+
+```powershell
+pnpm build
+pnpm verificar
+```
+
+1. `pnpm build` consulta la API y genera la carpeta **`dist/`**. Si la API falla, la compilación se detiene con
+   un mensaje y no se genera una página rota.
+2. `pnpm verificar` comprueba que `dist/` no contenga credenciales.
+3. Sube **el contenido** de `dist/` a la raíz del sitio `cepre.unajma.edu.pe` (Apache, Nginx, cPanel, SFTP…).
+
+Recuerda volver a compilar y subir cuando cambien los datos en el sistema; con la opción 2 esto es automático.
+
+## Opción 2: Publicar con GitHub (automático)
+
+El workflow `.github/workflows/deploy.yml` compila y publica en **GitHub Pages**:
+
+- al subir cambios a `main`,
+- cada 6 horas,
+- todos los días a las 00:05 (hora de Perú),
+- y cuando quieras, desde **Actions → Publicar landing → Run workflow**.
+
+### Pasos (una sola vez)
+
+1. Crea un repositorio en GitHub y sube el proyecto:
+   ```powershell
+   git remote add origin https://github.com/<usuario>/<repositorio>.git
+   git push -u origin main
+   ```
+2. En el repositorio: **Settings → Secrets and variables → Actions → New repository secret**. Crea
+   `CEPU_API_URL`, `CEPU_API_USER` y `CEPU_API_PASSWORD`.
+3. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+4. **Settings → Pages → Custom domain**: `cepre.unajma.edu.pe` (el archivo `public/CNAME` ya lo indica) y
+   activa **Enforce HTTPS** cuando esté disponible.
+5. En el DNS de `unajma.edu.pe` (lo gestiona el área de TI), crea un registro **CNAME**:
+   `cepre` → `<usuario>.github.io`.
+
+> GitHub desactiva las tareas programadas de un repositorio público tras **60 días sin cambios**. Si eso
+> pasa, entra a **Actions → Publicar landing → Enable workflow**.
+
+### Publicar en el servidor de la UNAJMA en lugar de GitHub Pages
+
+Reemplaza los pasos `upload-pages-artifact` y el job `deploy` del workflow por una subida por SFTP/rsync a tu
+servidor (por ejemplo con `appleboy/scp-action`) usando secretos para el host, usuario y clave SSH.
+
+## Cambiar a la API de producción
+
+Solo cambia los valores de `CEPU_API_URL`, `CEPU_API_USER` y `CEPU_API_PASSWORD` en `.env` y en los Secrets de
+GitHub. No hay que tocar el código.
+
+## Editar contenido
+
+- Textos, botones, áreas, horarios, cuotas, pasos, video y contacto: `src/config/sitio.ts`.
+- Fotos de estudiantes: copia imágenes `.jpg`, `.png` o `.webp` en `src/assets/estudiantes/`. La primera en
+  orden alfabético es la foto principal; las demás aparecen en la galería.
+- Logo: `src/assets/logo-cepre.jpg` (si consigues una versión PNG transparente, reemplázalo y ajusta las
+  importaciones).
+
+## Estructura
+
+```
+src/
+  config/sitio.ts      datos editables que la API no entrega
+  lib/api.ts           cliente de la API (solo se ejecuta al compilar)
+  lib/ciclo.ts         áreas y estado de matrícula
+  lib/formato.ts       fechas, soles y nombres
+  components/          secciones de la página
+  pages/index.astro    página principal
+scripts/verificar-dist.mjs  revisa que dist/ no tenga credenciales
+tests/                 pruebas (Vitest)
+```
