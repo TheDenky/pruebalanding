@@ -1,0 +1,89 @@
+[
+  {
+    "id": "08df39ea-9ac0-45e9-8ecc-6e087c86b25e",
+    "name": "CICLO ORDINARIO II - 2026",
+    "durationWeeks": 3,
+    "classMonths": 0,
+    "careers": [
+      {
+        "careerId": "991a8aea-c9f6-274c-5a58-dcd78f418c1f",
+        "careerName": "Administración de Empresas",
+        "vacancies": 5
+      },
+      {
+        "careerId": "a2612c11-d076-6f37-2f6b-25dd3a337b1d",
+        "careerName": "CONTABILIDAD",
+        "vacancies": 3
+      },
+      {
+        "careerId": "6f94de55-16c3-25c2-5cfc-7cd096acebc0",
+        "careerName": "EDUCACIÓN PRIMARIA INTERCULTURAL",
+        "vacancies": 3
+      },
+      {
+        "careerId": "08dc07e4-43eb-4165-8982-f523f85c5aff",
+        "careerName": "ENFERMERÍA",
+        "vacancies": 2
+      },
+      {
+        "careerId": "fa6772b9-5578-44e0-01fb-12fa8a4c516f",
+        "careerName": "INGENIERÍA AGROINDUSTRIAL",
+        "vacancies": 3
+      },
+      {
+        "careerId": "6d91ec25-b856-2e21-569d-bf2e4e4b51d4",
+        "careerName": "INGENIERÍA AMBIENTAL",
+        "vacancies": 3
+      },
+      {
+        "careerId": "08dc07e4-10fd-4004-864e-9c3a268ab7d2",
+        "careerName": "INGENIERÍA CIVIL",
+        "vacancies": 3
+      },
+      {
+        "careerId": "e312cc66-d6c6-e38d-fef6-de89cf033f67",
+        "careerName": "INGENIERÍA DE SISTEMAS",
+        "vacancies": 3
+      },
+      {
+        "careerId": "08dc9602-090a-4337-8c2e-de1e42a393ce",
+        "careerName": "MATEMÁTICAS Y ESTADÍSTICA APLICADAS",
+        "vacancies": 3
+      },
+      {
+        "careerId": "08dc07e4-5cc4-4fde-8c0c-e3f4833bee46",
+        "careerName": "PSICOLOGÍA",
+        "vacancies": 2
+      }
+    ],
+    "price": 600
+  },
+  {
+    "id": "08df368f-f918-437e-8cc8-6376108eb4ad",
+    "name": "CICLO P7",
+    "durationWeeks": 2,
+    "classMonths": 0,
+    "careers": [
+      {
+        "careerId": "6d91ec25-b856-2e21-569d-bf2e4e4b51d4",
+        "careerName": "INGENIERÍA AMBIENTAL",
+        "vacancies": 52
+      }
+    ],
+    "price": 600
+  },
+  {
+    "id": "08df2af5-a3d8-4e79-8790-937201160c4c",
+    "name": "Ciclo P4",
+    "durationWeeks": 1,
+    "classMonths": 0,
+    "careers": [
+      {
+        "careerId": "991a8aea-c9f6-274c-5a58-dcd78f418c1f",
+        "careerName": "Administración de Empresas",
+        "vacancies": 25
+      }
+    ],
+    "price": 10
+  }
+]
