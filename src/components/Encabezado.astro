@@ -1,0 +1,121 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-cepre.jpg';
+import Icono from './Icono.astro';
+import { sitio } from '../config/sitio';
+
+interface Props {
+  mostrarMatricula: boolean;
+  hayCiclo: boolean;
+}
+const { mostrarMatricula, hayCiclo } = Astro.props;
+
+const enlaces = [
+  ...(hayCiclo ? [{ href: '#programas', texto: 'Vacantes' }, { href: '#requisitos', texto: 'Requisitos' }] : []),
+  { href: '#video', texto: 'Video guía' },
+  { href: '#contacto', texto: 'Contacto' },
+];
+---
+
+<header class="encabezado">
+  <div class="contenedor barra">
+    <a href="#inicio" class="marca">
+      <Image src={logo} alt="El CEPRE de la UNAJMA — inicio" width={150} densities={[1, 2]} loading="eager" />
+    </a>
+    <nav aria-label="Secciones">
+      <ul>
+        {enlaces.map((e) => <li><a href={e.href}>{e.texto}</a></li>)}
+      </ul>
+    </nav>
+    <div class="acciones">
+      <a class="boton boton--contorno boton--chico" href={sitio.urls.acceder}>
+        <Icono nombre="entrar" /> Acceder
+      </a>
+      {
+        mostrarMatricula && (
+          <a class="boton boton--principal boton--chico" href={sitio.urls.matricularme}>
+            <Icono nombre="lapiz" /> Matricularme
+          </a>
+        )
+      }
+    </div>
+  </div>
+</header>
+
+<style>
+  .encabezado {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgb(255 255 255 / 0.96);
+    border-bottom: 1px solid rgb(29 63 158 / 0.1);
+    box-shadow: 0 6px 18px -14px rgb(11 26 74 / 0.5);
+  }
+  .barra {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.5rem;
+  }
+  .marca img {
+    width: clamp(92px, 22vw, 124px);
+    height: auto;
+  }
+  nav {
+    display: none;
+    margin-left: auto;
+  }
+  nav ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  nav a {
+    display: block;
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radio-pill);
+    color: var(--tinta);
+    font-weight: 500;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  nav a:hover {
+    background: var(--azul-claro);
+    color: var(--azul);
+  }
+  .acciones {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+  .boton--chico {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.92rem;
+  }
+  .boton--contorno {
+    color: var(--azul);
+  }
+  .boton--contorno:hover {
+    background: var(--azul-claro);
+  }
+  @media (max-width: 30rem) {
+    .boton--chico :global(svg) {
+      display: none;
+    }
+    .boton--chico {
+      padding-inline: 0.85rem;
+    }
+  }
+  @media (min-width: 62rem) {
+    nav {
+      display: block;
+    }
+    .acciones {
+      margin-left: 0.75rem;
+    }
+  }
+</style>

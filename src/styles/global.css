@@ -1,0 +1,223 @@
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/poppins-400-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/poppins-500-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/poppins-700-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/poppins-800-latin.woff2') format('woff2');
+}
+
+:root {
+  --azul: #1d3f9e;
+  --azul-oscuro: #102463;
+  --azul-noche: #0b1a4a;
+  --azul-cielo: #2f6fe0;
+  --azul-claro: #e9f0ff;
+  --naranja: #f7931e;
+  --naranja-oscuro: #c4620a;
+  --amarillo: #ffc629;
+  --verde: #8cc63f;
+  --tinta: #13204a;
+  --tinta-suave: #44507a;
+  --papel: #fbfaf6;
+  --blanco: #ffffff;
+
+  --radio: 1.25rem;
+  --radio-pill: 999px;
+  --sombra: 0 10px 30px -12px rgb(11 26 74 / 0.35);
+  --sombra-suave: 0 4px 14px -6px rgb(11 26 74 / 0.25);
+  --ancho: 72rem;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+  accent-color: var(--naranja);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--tinta);
+  background: var(--papel);
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.1;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+::selection {
+  background: var(--amarillo);
+  color: var(--azul-noche);
+}
+
+:focus-visible {
+  outline: 3px solid var(--amarillo);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--azul-claro);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--azul);
+  border-radius: 10px;
+  border: 2px solid var(--azul-claro);
+}
+
+.contenedor {
+  width: min(100% - 2.5rem, var(--ancho));
+  margin-inline: auto;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Botones */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0.8rem 1.6rem;
+  border: 2px solid transparent;
+  border-radius: var(--radio-pill);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.02rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--ease),
+    box-shadow 0.35s var(--ease),
+    background-color 0.2s;
+}
+.boton svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+.boton:hover {
+  transform: translateY(-2px);
+}
+.boton:active {
+  transform: translateY(0);
+}
+.boton--principal {
+  background: var(--naranja);
+  color: var(--azul-noche);
+  box-shadow: 0 8px 20px -8px rgb(247 147 30 / 0.8);
+}
+.boton--principal:hover {
+  background: var(--amarillo);
+  box-shadow: 0 12px 26px -10px rgb(255 198 41 / 0.9);
+}
+.boton--claro {
+  background: var(--blanco);
+  color: var(--azul);
+}
+.boton--claro:hover {
+  background: var(--azul-claro);
+}
+.boton--contorno {
+  border-color: currentColor;
+  color: inherit;
+  background: transparent;
+}
+.boton--contorno:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.seccion {
+  padding-block: clamp(4rem, 9vw, 7rem);
+}
+
+.titulo-seccion {
+  font-size: clamp(1.9rem, 4.6vw, 3rem);
+  font-weight: 800;
+  color: var(--azul);
+}
+
+.intro-seccion {
+  margin-top: 0.75rem;
+  max-width: 40rem;
+  color: var(--tinta-suave);
+  font-size: 1.05rem;
+}

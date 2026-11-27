@@ -1,0 +1,342 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icono, { type NombreIcono } from './Icono.astro';
+import { sitio } from '../config/sitio';
+import type { DatosCiclo } from '../lib/api';
+import { formatearFecha, formatearRangoFechas } from '../lib/formato';
+
+interface Props {
+  datos: DatosCiclo | null;
+  mostrarMatricula: boolean;
+  foto: ImageMetadata;
+}
+const { datos, mostrarMatricula, foto } = Astro.props;
+
+type Dato = { icono: NombreIcono; etiqueta: string; valor: string };
+const resumen: Dato[] = [];
+if (datos) {
+  const { matricula, clases, duracionSemanas, meses } = datos;
+  if (matricula.inicio && matricula.fin)
+    resumen.push({ icono: 'calendario', etiqueta: 'Matrículas', valor: formatearRangoFechas(matricula.inicio, matricula.fin) });
+  if (clases.inicio)
+    resumen.push({ icono: 'pizarra', etiqueta: 'Inicio de clases', valor: formatearFecha(clases.inicio) });
+  if (duracionSemanas)
+    resumen.push({ icono: 'reloj', etiqueta: 'Duración', valor: `${duracionSemanas} ${duracionSemanas === 1 ? 'semana' : 'semanas'}` });
+  else if (meses) resumen.push({ icono: 'reloj', etiqueta: 'Duración', valor: `${meses} ${meses === 1 ? 'mes' : 'meses'}` });
+}
+
+const cierre = datos?.matricula.fin;
+---
+
+<section class="hero" id="inicio">
+  <div class="contenedor rejilla">
+    <div class="texto">
+      {
+        datos ? (
+          <h1>
+            {datos.nombre}
+          </h1>
+        ) : (
+          <h1>Pronto anunciaremos el próximo ciclo</h1>
+        )
+      }
+      <p class="lema">
+        Ingresa a la <strong>UNAJMA</strong> a través del CEPRE
+      </p>
+      {
+        !datos && (
+          <p class="aviso">
+            Mientras tanto, revisa el video guía o escríbenos para resolver tus dudas.
+          </p>
+        )
+      }
+      {
+        datos && !mostrarMatricula && (
+          <p class="aviso">Las matrículas de este ciclo ya cerraron. Si ya te matriculaste, ingresa con tu cuenta.</p>
+        )
+      }
+
+      <div class="botones">
+        {
+          mostrarMatricula && (
+            <a class="boton boton--principal boton--grande" href={sitio.urls.matricularme}>
+              <Icono nombre="lapiz" /> Matricularme
+            </a>
+          )
+        }
+        <a class="boton boton--claro boton--grande" href={sitio.urls.acceder}>
+          <Icono nombre="entrar" /> Acceder
+        </a>
+      </div>
+      <button type="button" class="ver-video" data-abrir-video>
+        <span class="ver-video__icono"><Icono nombre="play" /></span>
+        Ver cómo preinscribirme
+      </button>
+    </div>
+
+    <figure class="foto">
+      <Picture
+        src={foto}
+        alt="Estudiantes del CEPRE UNAJMA con polos del CEPRE frente al local de clases"
+        formats={['avif', 'webp']}
+        widths={[480, 760, 1100]}
+        sizes="(min-width: 62rem) 34rem, 92vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+      {
+        mostrarMatricula && cierre && (
+          <figcaption class="sello">
+            Matrículas abiertas
+            <strong>hasta el {formatearFecha(cierre)}</strong>
+          </figcaption>
+        )
+      }
+    </figure>
+  </div>
+
+  {
+    resumen.length > 0 && (
+      <div class="contenedor">
+        <dl class="resumen">
+          {resumen.map((d) => (
+            <div class="resumen__item">
+              <Icono nombre={d.icono} class="resumen__icono" />
+              <dt>{d.etiqueta}</dt>
+              <dd>{d.valor}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(2.5rem, 7vw, 5rem) clamp(3rem, 6vw, 4.5rem);
+    color: var(--blanco);
+    background:
+      radial-gradient(60rem 30rem at 110% -10%, rgb(47 111 224 / 0.85), transparent 60%),
+      linear-gradient(160deg, var(--azul) 0%, var(--azul-oscuro) 70%);
+  }
+  /* Franja curva naranja/blanca, como en el afiche */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: auto -10% -7rem -10%;
+    height: 9rem;
+    border-top: 0.6rem solid var(--naranja);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: var(--papel);
+    box-shadow: 0 -0.6rem 0 0.15rem rgb(255 255 255 / 0.9);
+  }
+  .rejilla {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 62rem) {
+    .rejilla {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 3.5rem;
+    }
+  }
+
+  h1 {
+    font-size: clamp(2.3rem, 7.2vw, 4.6rem);
+    font-weight: 800;
+    line-height: 1.02;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+    color: var(--blanco);
+  }
+  .lema {
+    margin-top: 1.1rem;
+    font-size: clamp(1.2rem, 2.6vw, 1.55rem);
+    font-weight: 500;
+    color: #dfe8ff;
+  }
+  .lema strong {
+    color: var(--amarillo);
+    font-weight: 800;
+  }
+  .aviso {
+    margin-top: 1rem;
+    max-width: 34rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: 0.9rem;
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.25);
+    color: #eef3ff;
+  }
+  .botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .boton--grande {
+    min-height: 3.6rem;
+    padding-inline: 2rem;
+    font-size: 1.1rem;
+  }
+  @media (max-width: 30rem) {
+    .botones .boton {
+      flex: 1 1 100%;
+    }
+  }
+  .ver-video {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+    padding: 0.35rem 1rem 0.35rem 0.35rem;
+    border: 0;
+    border-radius: var(--radio-pill);
+    background: transparent;
+    color: var(--blanco);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 198 41 / 0.6);
+    text-decoration-thickness: 2px;
+    cursor: pointer;
+  }
+  .ver-video:hover {
+    text-decoration-color: var(--amarillo);
+  }
+  .ver-video__icono {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--amarillo);
+    color: var(--azul-noche);
+    box-shadow: 0 0 0 0.45rem rgb(255 198 41 / 0.22);
+    transition: box-shadow 0.4s var(--ease);
+  }
+  .ver-video:hover .ver-video__icono {
+    box-shadow: 0 0 0 0.7rem rgb(255 198 41 / 0.28);
+  }
+  .ver-video__icono :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-left: 2px;
+  }
+
+  .foto {
+    position: relative;
+    margin: 0;
+    padding: 0.6rem;
+    border-radius: 1.75rem;
+    background: var(--blanco);
+    box-shadow: 0 30px 60px -25px rgb(0 0 0 / 0.55);
+    rotate: 1.5deg;
+  }
+  .foto::before {
+    content: '';
+    position: absolute;
+    inset: 1.4rem -0.9rem -0.9rem 1.4rem;
+    z-index: -1;
+    border-radius: 1.75rem;
+    background: var(--naranja);
+  }
+  .foto :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3.4;
+    object-fit: cover;
+    object-position: 52% 62%;
+    border-radius: 1.25rem;
+  }
+  .sello {
+    position: absolute;
+    left: -0.6rem;
+    bottom: 1.5rem;
+    display: grid;
+    padding: 0.7rem 1.1rem;
+    border-radius: 1rem;
+    background: var(--amarillo);
+    color: var(--azul-noche);
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.25;
+    rotate: -4deg;
+    box-shadow: var(--sombra);
+    animation: sello 0.9s 0.3s var(--ease) both;
+  }
+  .sello strong {
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+  @keyframes sello {
+    from {
+      scale: 0.7;
+      rotate: -14deg;
+    }
+  }
+
+  .resumen {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 0.75rem;
+    margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+    padding: 0;
+  }
+  @media (min-width: 48rem) {
+    .resumen {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      grid-auto-flow: column;
+      gap: 0;
+      border-radius: var(--radio);
+      background: var(--blanco);
+      box-shadow: var(--sombra);
+    }
+    .resumen__item + .resumen__item {
+      border-left: 1px solid rgb(29 63 158 / 0.12);
+    }
+  }
+  .resumen__item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.9rem;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radio);
+    background: var(--blanco);
+    color: var(--tinta);
+  }
+  @media (min-width: 48rem) {
+    .resumen__item {
+      padding: 1.35rem 1.6rem;
+      border-radius: 0;
+      background: transparent;
+    }
+  }
+  .resumen__item :global(.resumen__icono) {
+    grid-row: span 2;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.6rem;
+    border-radius: 0.8rem;
+    background: var(--azul-claro);
+    color: var(--azul);
+  }
+  dt {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--tinta-suave);
+  }
+  dd {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--azul);
+    line-height: 1.25;
+  }
+</style>

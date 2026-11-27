@@ -1,0 +1,197 @@
+---
+import Icono from './Icono.astro';
+import { sitio } from '../config/sitio';
+import type { DatosCiclo } from '../lib/api';
+import { formatearFecha, formatearSoles } from '../lib/formato';
+
+interface Props {
+  datos: DatosCiclo;
+}
+const { datos } = Astro.props;
+const { precio, cuotas, clases, ciclo } = datos;
+const cuotasConfig = sitio.cuotas;
+const mostrarCuotas = cuotas !== null && cuotas > 1;
+---
+
+<section class="banda" id="costos" aria-labelledby="titulo-costos">
+  <div class="contenedor rejilla">
+    <div class="inversion">
+      <h2 id="titulo-costos">Inversión</h2>
+      {
+        precio !== null && (
+          <p class="precio">
+            <span class="precio__etiqueta">Pago único</span>
+            <span class="precio__monto">{formatearSoles(precio)}</span>
+          </p>
+        )
+      }
+      {
+        mostrarCuotas && (
+          <div class="cuotas">
+            {cuotasConfig ? (
+              <>
+                <p>
+                  O en <strong>{cuotas} cuotas</strong>: {formatearSoles(cuotasConfig.total)}
+                </p>
+                <ul>
+                  {cuotasConfig.detalle.map((d) => (
+                    <li>{d}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p>
+                También puedes pagar hasta en <strong>{cuotas} cuotas</strong>.
+              </p>
+            )}
+          </div>
+        )
+      }
+      <p class="nota">Todo pago se realiza en la caja de la UNAJMA. No hay devolución una vez realizado el pago.</p>
+    </div>
+
+    <ul class="datos">
+      <li>
+        <Icono nombre="reloj" />
+        <div>
+          <h3>Horario de clases</h3>
+          <p>{sitio.horarioClases}</p>
+        </div>
+      </li>
+      {
+        (clases.inicio || clases.fin) && (
+          <li>
+            <Icono nombre="pizarra" />
+            <div>
+              <h3>Clases</h3>
+              <p>
+                {clases.inicio && <>Inicio: {formatearFecha(clases.inicio, true)}</>}
+                {clases.inicio && clases.fin && <br />}
+                {clases.fin && <>Fin: {formatearFecha(clases.fin, true)}</>}
+              </p>
+            </div>
+          </li>
+        )
+      }
+      {
+        ciclo.inicio && ciclo.fin && (
+          <li>
+            <Icono nombre="calendario" />
+            <div>
+              <h3>Duración del ciclo</h3>
+              <p>
+                Del {formatearFecha(ciclo.inicio, true)} al {formatearFecha(ciclo.fin, true)}
+              </p>
+            </div>
+          </li>
+        )
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .banda {
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+    background:
+      radial-gradient(40rem 20rem at 0% 100%, rgb(47 111 224 / 0.5), transparent 70%),
+      var(--azul-oscuro);
+    color: var(--blanco);
+  }
+  .rejilla {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 56rem) {
+    .rejilla {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+  }
+  h2 {
+    font-size: clamp(1.9rem, 4.6vw, 3rem);
+    font-weight: 800;
+  }
+  .precio {
+    display: grid;
+    margin-top: 1.25rem;
+  }
+  .precio__etiqueta {
+    color: #c9d6ff;
+    font-weight: 500;
+  }
+  .precio__monto {
+    font-size: clamp(3rem, 9vw, 5rem);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--amarillo);
+    letter-spacing: -0.03em;
+  }
+  .cuotas {
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 1rem;
+    color: #e6edff;
+  }
+  .cuotas strong {
+    color: var(--blanco);
+  }
+  .cuotas ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cuotas li {
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--radio-pill);
+    background: rgb(255 255 255 / 0.12);
+    font-size: 0.92rem;
+  }
+  .nota {
+    margin-top: 1.25rem;
+    max-width: 30rem;
+    font-size: 0.92rem;
+    color: #c9d6ff;
+  }
+  .datos {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-radius: var(--radio);
+    background: var(--blanco);
+    color: var(--tinta);
+    box-shadow: var(--sombra);
+  }
+  .datos li {
+    display: flex;
+    gap: 1rem;
+    padding: 1.35rem 1.5rem;
+  }
+  .datos li + li {
+    border-top: 1px solid rgb(29 63 158 / 0.12);
+  }
+  .datos :global(svg) {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.6rem;
+    border-radius: 0.8rem;
+    background: #fff1d9;
+    color: var(--naranja-oscuro);
+  }
+  .datos h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--azul);
+  }
+  .datos p {
+    margin-top: 0.15rem;
+    color: var(--tinta-suave);
+  }
+</style>

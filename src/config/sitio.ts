@@ -47,7 +47,7 @@ export const sitio = {
   } as { total: number; detalle: string[] } | undefined,
 
   pasos: [
-    'Realiza el pago del ciclo en la caja de la sede administrativa de la UNAJMA (Jr. Juan Francisco Ramos N° 380, al costado del Parque José María Arguedas – Andahuaylas). El recibo debe estar a nombre del estudiante. No hay devolución una vez realizado el pago.',
+    'Realiza el pago del ciclo en la caja de la sede administrativa de la UNAJMA (Jr. Juan Francisco Ramos N° 380, al costado del Parque José María Arguedas – Andahuaylas). El recibo debe estar a nombre del estudiante.',
     'Ten listos los requisitos de matrícula escaneados.',
     'Mira el video guía de matrícula.',
     'Matricúlate en el sistema completando todos los datos solicitados.',

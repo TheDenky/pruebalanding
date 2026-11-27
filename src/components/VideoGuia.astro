@@ -1,0 +1,265 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icono from './Icono.astro';
+import { sitio } from '../config/sitio';
+
+interface Props {
+  foto: ImageMetadata;
+}
+const { foto } = Astro.props;
+---
+
+<section class="video" id="video" aria-labelledby="titulo-video">
+  <div class="contenedor rejilla">
+    <div class="texto">
+      <h2 id="titulo-video">¿Cómo me preinscribo en el sistema?</h2>
+      <p>
+        Mira el video guía antes de empezar: te muestra paso a paso cómo registrar tus datos y subir tus documentos
+        al sistema de matrícula.
+      </p>
+      <div class="botones">
+        <button type="button" class="boton boton--principal" data-abrir-video>
+          <Icono nombre="play" /> Ver video guía
+        </button>
+        <a class="enlace-externo" href={sitio.video.url} target="_blank" rel="noopener">
+          ¿No carga? Ábrelo en Facebook <Icono nombre="externo" />
+        </a>
+      </div>
+    </div>
+
+    <button type="button" class="miniatura" data-abrir-video aria-label="Reproducir el video guía de preinscripción">
+      <Picture
+        src={foto}
+        alt=""
+        formats={['avif', 'webp']}
+        widths={[360, 560]}
+        sizes="(min-width: 56rem) 20rem, 70vw"
+      />
+      <span class="miniatura__play"><Icono nombre="play" /></span>
+      <span class="miniatura__texto">Video guía de preinscripción</span>
+    </button>
+  </div>
+</section>
+
+<dialog class="dialogo" id="dialogo-video" aria-labelledby="titulo-dialogo">
+  <div class="dialogo__cabecera">
+    <h2 id="titulo-dialogo">Video guía de preinscripción</h2>
+    <button type="button" class="dialogo__cerrar" data-cerrar-video aria-label="Cerrar video">
+      <Icono nombre="cerrar" />
+    </button>
+  </div>
+  <div class="dialogo__marco" data-marco-video data-src={sitio.video.embedUrl}></div>
+  <a class="dialogo__enlace" href={sitio.video.url} target="_blank" rel="noopener">
+    ¿No carga el video? Ábrelo en Facebook <Icono nombre="externo" />
+  </a>
+</dialog>
+
+<script>
+  const dialogo = document.getElementById('dialogo-video') as HTMLDialogElement | null;
+  const marco = dialogo?.querySelector<HTMLElement>('[data-marco-video]');
+  let origen: HTMLElement | null = null;
+
+  function abrir(e: Event) {
+    if (!dialogo || !marco) return;
+    origen = e.currentTarget as HTMLElement;
+    const iframe = document.createElement('iframe');
+    iframe.src = marco.dataset.src ?? '';
+    iframe.title = 'Video guía de preinscripción';
+    iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    marco.replaceChildren(iframe);
+    dialogo.showModal();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-abrir-video]').forEach((b) => b.addEventListener('click', abrir));
+  dialogo?.querySelector('[data-cerrar-video]')?.addEventListener('click', () => dialogo.close());
+  // Cerrar al hacer clic fuera del contenido
+  dialogo?.addEventListener('click', (e) => {
+    if (e.target === dialogo) dialogo.close();
+  });
+  // Al cerrar (botón, Esc o clic fuera) se detiene el video y el foco vuelve al botón
+  dialogo?.addEventListener('close', () => {
+    marco?.replaceChildren();
+    origen?.focus();
+  });
+</script>
+
+<style>
+  .video {
+    padding-block: clamp(4rem, 9vw, 7rem);
+    background:
+      radial-gradient(36rem 22rem at 100% 0%, rgb(247 147 30 / 0.28), transparent 70%),
+      var(--azul-noche);
+    color: var(--blanco);
+  }
+  .rejilla {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+  }
+  @media (min-width: 56rem) {
+    .rejilla {
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 5rem;
+    }
+  }
+  h2 {
+    font-size: clamp(1.9rem, 4.6vw, 3rem);
+    font-weight: 800;
+  }
+  .texto p {
+    margin-top: 1rem;
+    max-width: 36rem;
+    color: #d3ddfa;
+    font-size: 1.05rem;
+  }
+  .botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
+  }
+  .enlace-externo,
+  .dialogo__enlace {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 500;
+    color: var(--amarillo);
+  }
+  .enlace-externo :global(svg),
+  .dialogo__enlace :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .miniatura {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 20rem);
+    aspect-ratio: 9 / 14;
+    padding: 0;
+    border: 6px solid var(--blanco);
+    border-radius: 2rem;
+    overflow: hidden;
+    background: var(--azul);
+    cursor: pointer;
+    rotate: -2deg;
+    box-shadow: 0 30px 60px -25px rgb(0 0 0 / 0.7);
+    transition: rotate 0.6s var(--ease), scale 0.6s var(--ease);
+  }
+  .miniatura:hover {
+    rotate: 0deg;
+    scale: 1.02;
+  }
+  .miniatura :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 38% 55%;
+    filter: saturate(1.05) brightness(0.8);
+  }
+  .miniatura__play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    background: var(--amarillo);
+    color: var(--azul-noche);
+    box-shadow: 0 0 0 0.8rem rgb(255 198 41 / 0.3);
+    transition: box-shadow 0.5s var(--ease);
+  }
+  .miniatura:hover .miniatura__play {
+    box-shadow: 0 0 0 1.2rem rgb(255 198 41 / 0.32);
+  }
+  .miniatura__play :global(svg) {
+    width: 2rem;
+    height: 2rem;
+    margin-left: 4px;
+  }
+  .miniatura__texto {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 2.5rem 1rem 1rem;
+    background: linear-gradient(transparent, rgb(11 26 74 / 0.9));
+    color: var(--blanco);
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .dialogo {
+    width: min(26rem, 94vw);
+    max-height: 94vh;
+    padding: 1rem;
+    border: 0;
+    border-radius: 1.5rem;
+    background: var(--azul-noche);
+    color: var(--blanco);
+    box-shadow: 0 40px 80px -20px rgb(0 0 0 / 0.7);
+  }
+  .dialogo::backdrop {
+    background: rgb(11 26 74 / 0.75);
+    backdrop-filter: blur(4px);
+  }
+  .dialogo[open] {
+    animation: aparecer 0.45s var(--ease);
+  }
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+      scale: 0.96;
+    }
+  }
+  .dialogo__cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .dialogo__cabecera h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .dialogo__cerrar {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+    color: var(--blanco);
+    cursor: pointer;
+  }
+  .dialogo__cerrar:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+  .dialogo__cerrar :global(svg) {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .dialogo__marco {
+    aspect-ratio: 9 / 16;
+    max-height: calc(94vh - 8rem);
+    margin-inline: auto;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: #000;
+  }
+  .dialogo__marco :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .dialogo__enlace {
+    margin-top: 0.85rem;
+  }
+</style>

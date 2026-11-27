@@ -1,11 +1,59 @@
 ---
-import Welcome from '../components/Welcome.astro';
+/**
+ * Página principal. Todo este bloque se ejecuta al COMPILAR (pnpm build):
+ * consulta la API con credenciales del entorno y genera HTML estático.
+ * Si la API falla, la compilación se detiene y no se publica una página rota.
+ */
+import type { ImageMetadata } from 'astro';
+import { CEPU_API_PASSWORD, CEPU_API_URL, CEPU_API_USER } from 'astro:env/server';
 import Layout from '../layouts/Layout.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Hero from '../components/Hero.astro';
+import Programas from '../components/Programas.astro';
+import Costos from '../components/Costos.astro';
+import Requisitos from '../components/Requisitos.astro';
+import VideoGuia from '../components/VideoGuia.astro';
+import Estudiantes from '../components/Estudiantes.astro';
+import Contacto from '../components/Contacto.astro';
+import { sitio } from '../config/sitio';
+import { cargarDatosCiclo } from '../lib/api';
+import { agruparPorArea, matriculaAbierta } from '../lib/ciclo';
+import { hoyEnLima } from '../lib/formato';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const datos = await cargarDatosCiclo({ url: CEPU_API_URL, usuario: CEPU_API_USER, clave: CEPU_API_PASSWORD });
+const mostrarMatricula = datos !== null && matriculaAbierta(datos.matricula.fin, hoyEnLima());
+const grupos = datos ? agruparPorArea(datos.programas, sitio.areas) : [];
+
+// Fotos: todas las imágenes de src/assets/estudiantes (orden alfabético).
+const modulos = import.meta.glob<{ default: ImageMetadata }>('../assets/estudiantes/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', {
+  eager: true,
+});
+const fotos = Object.keys(modulos)
+  .sort()
+  .map((k) => modulos[k].default);
+const fotoDestacada = fotos[0]!;
+
+const titulo = datos ? `${datos.nombre} | CEPRE UNAJMA` : 'CEPRE UNAJMA — Centro Preuniversitario';
+const descripcion = datos
+  ? `Matrículas abiertas para el ${datos.nombre}. Vacantes, costos, requisitos y video guía de preinscripción del CEPRE UNAJMA.`
+  : sitio.descripcion;
 ---
 
-<Layout>
-	<Welcome />
+<Layout titulo={titulo} descripcion={descripcion}>
+  <Encabezado mostrarMatricula={mostrarMatricula} hayCiclo={datos !== null} />
+  <main>
+    <Hero datos={datos} mostrarMatricula={mostrarMatricula} foto={fotoDestacada} />
+    {
+      datos && (
+        <>
+          {grupos.length > 0 && <Programas grupos={grupos} nombreCiclo={datos.nombre} />}
+          <Costos datos={datos} />
+          <Requisitos requisitos={datos.requisitos} mostrarMatricula={mostrarMatricula} />
+        </>
+      )
+    }
+    <VideoGuia foto={fotoDestacada} />
+    <Estudiantes fotos={fotos} />
+  </main>
+  <Contacto mostrarMatricula={mostrarMatricula} />
 </Layout>
