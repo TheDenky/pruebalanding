@@ -85,10 +85,14 @@ El workflow `.github/workflows/deploy.yml` compila y publica en **GitHub Pages**
 2. En el repositorio: **Settings → Secrets and variables → Actions → New repository secret**. Crea
    `CEPU_API_URL`, `CEPU_API_USER` y `CEPU_API_PASSWORD`.
 3. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-4. **Settings → Pages → Custom domain**: `cepre.unajma.edu.pe` (el archivo `public/CNAME` ya lo indica) y
-   activa **Enforce HTTPS** cuando esté disponible.
-5. En el DNS de `unajma.edu.pe` (lo gestiona el área de TI), crea un registro **CNAME**:
-   `cepre` → `<usuario>.github.io`.
+4. Ejecuta el workflow. El sitio queda en `https://<usuario>.github.io/<repositorio>/` (hoy:
+   `https://thedenky.github.io/pruebalanding/`). El workflow detecta esa dirección solo.
+5. (Cuando se quiera el dominio final) **Settings → Pages → Custom domain**: `cepre.unajma.edu.pe`, y en el DNS
+   de `unajma.edu.pe` (área de TI) un registro **CNAME** `cepre` → `<usuario>.github.io`. Vuelve a ejecutar el
+   workflow: la página pasa a servirse en la raíz del dominio sin cambiar código. Activa **Enforce HTTPS**.
+
+La dirección también se puede fijar a mano al compilar con las variables `SITE_URL` y `BASE_PATH` (por defecto
+`https://cepre.unajma.edu.pe` y `/`, que es lo que sirve para la publicación manual).
 
 > GitHub desactiva las tareas programadas de un repositorio público tras **60 días sin cambios**. Si eso
 > pasa, entra a **Actions → Publicar landing → Enable workflow**.

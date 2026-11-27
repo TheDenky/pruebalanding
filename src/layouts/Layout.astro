@@ -2,6 +2,8 @@
 import { getImage } from 'astro:assets';
 import logo from '../assets/logo-cepre.jpg';
 import fotoPortada from '../assets/estudiantes/grupo-estudiantes.jpg';
+import fuente400 from '../assets/fonts/poppins-400-latin.woff2?url';
+import fuente800 from '../assets/fonts/poppins-800-latin.woff2?url';
 import '../styles/global.css';
 
 interface Props {
@@ -27,8 +29,8 @@ const ogUrl = new URL(og.src, Astro.site);
     <link rel="canonical" href={canonica} />
     <link rel="icon" type="image/png" href={favicon.src} />
     <link rel="apple-touch-icon" href={iconoApple.src} />
-    <link rel="preload" href="/fonts/poppins-800-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fuente800} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fuente400} as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#1d3f9e" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_PE" />

@@ -34,6 +34,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Obtiene la dirección de GitHub Pages: https://<usuario>.github.io/<repo>
+      # o, si configuras un dominio propio en Settings → Pages, ese dominio en la raíz.
+      - id: pages
+        uses: actions/configure-pages@v5
+
       - name: Pruebas
         run: pnpm test
 
@@ -43,6 +48,8 @@ jobs:
           CEPU_API_URL: ${{ secrets.CEPU_API_URL }}
           CEPU_API_USER: ${{ secrets.CEPU_API_USER }}
           CEPU_API_PASSWORD: ${{ secrets.CEPU_API_PASSWORD }}
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
 
       - name: Verificar que no se filtren credenciales
         run: pnpm verificar
