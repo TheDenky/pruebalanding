@@ -82,6 +82,14 @@ export async function cargarDatosCiclo(cfg: ConfigApi): Promise<DatosCiclo | nul
   const ciclo = Array.isArray(ciclos) ? ciclos[0] : undefined;
   if (!ciclo) return null;
 
+  // Sin fecha de cierre legible no se puede saber cuándo ocultar "Matricularme": mejor detener el build.
+  const finMatricula = parsearFecha(ciclo.inscriptionEndDate);
+  if (!finMatricula) {
+    throw new ErrorApi(
+      `La API devolvió una fecha de fin de matrícula no válida ("${ciclo.inscriptionEndDate ?? ''}"); se esperaba dd/MM/yyyy`,
+    );
+  }
+
   const id = encodeURIComponent(ciclo.id);
   const [programas, requisitos, modalidades] = await Promise.all([
     get<ProgramaApi[]>(`/Cepu/programas-vacantes/get?applicationTermId=${id}`),
@@ -92,7 +100,7 @@ export async function cargarDatosCiclo(cfg: ConfigApi): Promise<DatosCiclo | nul
 
   return {
     nombre: ciclo.name.trim(),
-    matricula: { inicio: parsearFecha(ciclo.inscriptionStartDate), fin: parsearFecha(ciclo.inscriptionEndDate) },
+    matricula: { inicio: parsearFecha(ciclo.inscriptionStartDate), fin: finMatricula },
     clases: { inicio: parsearFecha(ciclo.classStartDate), fin: parsearFecha(ciclo.classEndDate) },
     ciclo: { inicio: parsearFecha(ciclo.startDate), fin: parsearFecha(ciclo.endDate) },
     cuotas: positivo(ciclo.feeCount),

@@ -22,6 +22,14 @@ export function agruparPorArea(programas: Programa[], areas: Area[]): GrupoArea[
   return grupos.filter((g) => g.programas.length > 0);
 }
 
+/** Descripción para buscadores y vistas previas al compartir el enlace. */
+export function descripcionPagina(nombreCiclo: string | null, abierta: boolean, base: string): string {
+  if (!nombreCiclo) return base;
+  return abierta
+    ? `Matrículas abiertas para el ${nombreCiclo}. Vacantes, costos, requisitos y video guía de preinscripción del CEPRE UNAJMA.`
+    : `${nombreCiclo}: vacantes, costos y requisitos del CEPRE UNAJMA. Ingresa al sistema con tu cuenta.`;
+}
+
 /** La matrícula sigue abierta hasta el último día inclusive. */
 export function matriculaAbierta(fin: Date | null, hoy: Date): boolean {
   return fin === null || hoy.getTime() <= fin.getTime();

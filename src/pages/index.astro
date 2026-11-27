@@ -17,7 +17,7 @@ import Estudiantes from '../components/Estudiantes.astro';
 import Contacto from '../components/Contacto.astro';
 import { sitio } from '../config/sitio';
 import { cargarDatosCiclo } from '../lib/api';
-import { agruparPorArea, matriculaAbierta } from '../lib/ciclo';
+import { agruparPorArea, descripcionPagina, matriculaAbierta } from '../lib/ciclo';
 import { hoyEnLima } from '../lib/formato';
 
 const datos = await cargarDatosCiclo({ url: CEPU_API_URL, usuario: CEPU_API_USER, clave: CEPU_API_PASSWORD });
@@ -34,9 +34,7 @@ const fotos = Object.keys(modulos)
 const fotoDestacada = fotos[0]!;
 
 const titulo = datos ? `${datos.nombre} | CEPRE UNAJMA` : 'CEPRE UNAJMA — Centro Preuniversitario';
-const descripcion = datos
-  ? `Matrículas abiertas para el ${datos.nombre}. Vacantes, costos, requisitos y video guía de preinscripción del CEPRE UNAJMA.`
-  : sitio.descripcion;
+const descripcion = descripcionPagina(datos?.nombre ?? null, mostrarMatricula, sitio.descripcion);
 ---
 
 <Layout titulo={titulo} descripcion={descripcion}>

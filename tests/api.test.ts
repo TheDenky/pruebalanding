@@ -73,6 +73,13 @@ describe('cargarDatosCiclo', () => {
     await expect(cargarDatosCiclo(cfg)).rejects.toBeInstanceOf(ErrorApi);
   });
 
+  it('falla si la fecha de fin de matrícula no se puede leer', async () => {
+    const { cfg } = apiFalsa({
+      '/Cepu/ciclo-activo/get': { body: [{ ...cicloActivo[0], inscriptionEndDate: '2026-11-29' }] },
+    });
+    await expect(cargarDatosCiclo(cfg)).rejects.toThrow('fecha de fin de matrícula');
+  });
+
   it('omite precio y duración si modalidades no incluye el ciclo activo', async () => {
     const { cfg } = apiFalsa({ '/Cepu/modalidades/get': { body: modalidades.slice(1) } });
     const datos = await cargarDatosCiclo(cfg);

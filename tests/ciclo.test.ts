@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparPorArea, matriculaAbierta, type Programa } from '../src/lib/ciclo';
+import { agruparPorArea, descripcionPagina, matriculaAbierta, type Programa } from '../src/lib/ciclo';
 import { sitio } from '../src/config/sitio';
 
 const f = (d: number, m: number, y: number) => new Date(Date.UTC(y, m - 1, d, 12));
@@ -28,6 +28,17 @@ describe('agruparPorArea', () => {
   it('reconoce el área aunque falten tildes o cambien mayúsculas', () => {
     const grupos = agruparPorArea([{ nombre: 'INGENIERIA CIVIL', vacantes: 8 }], sitio.areas);
     expect(grupos).toEqual([{ nombre: 'Área A', programas: [{ nombre: 'INGENIERIA CIVIL', vacantes: 8 }] }]);
+  });
+});
+
+describe('descripcionPagina', () => {
+  it('anuncia matrículas abiertas solo mientras lo están', () => {
+    expect(descripcionPagina('CICLO X', true, 'base')).toContain('Matrículas abiertas para el CICLO X');
+    expect(descripcionPagina('CICLO X', false, 'base')).not.toContain('Matrículas abiertas');
+    expect(descripcionPagina('CICLO X', false, 'base')).toContain('CICLO X');
+  });
+  it('usa la descripción base si no hay ciclo', () => {
+    expect(descripcionPagina(null, false, 'base')).toBe('base');
   });
 });
 
